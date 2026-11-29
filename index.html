@@ -185,6 +185,45 @@ tr.editing{background:#fdf8ed!important}
   table{font-size:13px}
   th,td{padding:8px 6px}
 }
+/* Tema clàssic */
+.classic{
+  --ink:#1b2130; --ink2:#4a5266; --mute:#7b8397;
+  --bg:#eef1f5; --card:#ffffff; --line:#dde2ea; --soft:#f6f8fb;
+  --blue:#2c47d6; --blue-d:#2138a8; --mark:#ffd84a;
+  --ok:#1f8a5b; --bad:#c93a3a; --side:#161b29;
+}
+.classic body{line-height:1.45}
+.classic #side{color:#c8cedd}
+.classic .brand{color:#fff}
+.classic .brand span{color:#8b93a8}
+.classic .nav:hover{background:#232a3d}
+.classic .nav.on{color:#1b2130}
+.classic .btn:hover{border-color:#b9c1d0}
+.classic .x:hover{background:#fde8e8}
+.classic input:focus,.classic select:focus,.classic textarea:focus{outline-color:#c9d2fb}
+.classic .warn{background:#fff6d6;border-color:#f0d878}
+.classic tbody tr:hover{background:#fafbfd}
+.classic .enc-pagat{background:#e8f5e9;color:#1f8a5b}.classic .enc-parcial{background:#fff8e1;color:#a67c00}.classic .enc-pendent{background:#ffebee;color:#c93a3a}
+.classic .enc-efectiu{background:#e3f2fd;color:#1565c0}
+.classic .stock-ok{background:#e8f5e9}.classic .stock-warn{background:#fff8e1}.classic .stock-low{background:#ffebee}
+.classic .stock-ok .step{border-color:#a5d6a7}.classic .stock-warn .step{border-color:#ffe082}.classic .stock-low .step{border-color:#ef9a9a}
+.classic .tile{border-radius:14px;padding:24px;box-shadow:none;transition:border-color .12s,box-shadow .12s}
+.classic .tile:hover{box-shadow:0 0 0 3px #dbe1fb;transform:none}
+.classic .tile.main{color:#fff}
+.classic .tile.main p{color:#b9c0d2}
+.classic .card{border-radius:12px;padding:20px;box-shadow:none}
+.classic .kpi{border-radius:12px;padding:18px;box-shadow:none}
+.classic #modal{background:rgba(15,20,32,.82)}
+.classic #toast{color:#fff;padding:11px 20px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.classic #saveStatus.saving{background:#fff3cd;color:#856404}
+.classic #saveStatus.saved{background:#d4edda;color:#1f8a5b}
+.classic #saveStatus.err{background:#ffebee}
+.classic tr.editing{background:#fffde7!important}
+.classic .edit-mode{box-shadow:0 0 0 2px #c9d2fb}
+.classic .login-box{border-radius:16px;padding:36px;box-shadow:none}
+.classic .filtre{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237b8397' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E")}
+.classic .tile.main:hover{border-color:var(--ink)}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (prefers-color-scheme:dark){
   :root{
@@ -227,6 +266,37 @@ tr.editing{background:#fdf8ed!important}
   .login-box{background:var(--card);border-color:var(--line)}
   .kpi{background:var(--card);border-color:var(--line)}
   .mini div{background:var(--card)}
+  .classic{
+    --ink:#e0e4ed; --ink2:#a0a8be; --mute:#7b8397;
+    --bg:#111622; --card:#1a2030; --line:#2a3245; --soft:#1e2738;
+    --blue:#5b7aff; --blue-d:#4a66e0; --mark:#ffd84a;
+    --ok:#34d399; --bad:#f87171; --side:#0d1119;
+  }
+  .classic #side{color:#c8cedd}
+  .classic .brand{color:#fff}
+  .classic .brand span{color:#8b93a8}
+  .classic .nav:hover{background:#232a3d}
+  .classic .nav.on{color:#1b2130}
+  .classic .btn:hover{border-color:#4a5570}
+  .classic input:focus,.classic select:focus,.classic textarea:focus{outline-color:#3b4f8a}
+  .classic .filtre{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a0a8be' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E")}
+  .classic .x:hover{background:#3a2020}
+  .classic tbody tr:hover{background:#1e2738}
+  .classic .tile:hover{box-shadow:0 0 0 3px #2a3a6b;transform:none}
+  .classic .tile.main{background:#0d1220;border-color:#0d1220}
+  .classic .tile.main p{color:#6b7590}
+  .classic .warn{background:#2a2510;border-color:#554a1a}
+  .classic .stock-ok{background:#0f2a1a}.classic .stock-warn{background:#2a2510}.classic .stock-low{background:#2a1515}
+  .classic .stock-ok .step{border-color:#1a4a2a}.classic .stock-warn .step{border-color:#4a3a10}.classic .stock-low .step{border-color:#4a1a1a}
+  .classic .enc-pagat{background:#0f2a1a;color:#34d399}.classic .enc-parcial{background:#2a2510;color:#fbbf24}.classic .enc-pendent{background:#2a1515;color:#f87171}
+  .classic .enc-efectiu{background:#0f1a2a;color:#60a5fa}
+  .classic #modal{background:rgba(0,0,0,.88)}
+  .classic #toast{background:#2a3245;color:var(--ink)}
+  .classic #saveStatus.saving{background:#2a2510;color:#fbbf24}
+  .classic #saveStatus.saved{background:#0f2a1a;color:#34d399}
+  .classic #saveStatus.err{background:#2a1515;color:#f87171}
+  .classic tr.editing{background:#2a2510!important}
+  .classic .edit-mode{box-shadow:0 0 0 2px #2a3a6b}
 }
 </style>
 </head>
@@ -242,6 +312,7 @@ tr.editing{background:#fdf8ed!important}
   <button class="nav" data-a="ir" data-v="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10 M10 20V4 M16 20v-8 M22 20H2"/></svg>Resum</button>
   <div class="sp"></div>
   <button class="nav" data-a="ir" data-v="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Les meves dades</button>
+  <button class="nav" id="themeToggle" data-a="toggleTheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><span id="themeLabel">Tema clàssic</span></button>
   <button class="nav" data-a="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9"/></svg>Sortir</button>
 </aside>
 <main id="main"></main>
@@ -260,6 +331,10 @@ tr.editing{background:#fdf8ed!important}
 </div>
 
 <script>
+{ const _t = localStorage.getItem('theme') === 'classic';
+  if (_t) document.documentElement.classList.add('classic');
+  document.addEventListener('DOMContentLoaded', () => { const l = document.getElementById('themeLabel'); if (l) l.textContent = _t ? 'Tema cozy' : 'Tema clàssic'; });
+}
 /* ============ Utilidades ============ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -662,7 +737,7 @@ function vEncarrecs() {
         <button class="btn sm pri" data-a="encEditarGuardar">Desar</button>
         <button class="btn sm" data-a="encEditarCancelar">Cancel·lar</button>
       </div>` : `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div><h2>${esc(e.descripcio)}</h2><p class="mute">${esc(e.client)}${e.dataCreacio ? ' · Creat ' + fecha(e.dataCreacio) : ''}${e.dataEntrega && e.estat !== 'finalitzat' ? (() => { const d = Math.ceil((new Date(e.dataEntrega) - new Date()) / 86400000); return d < 0 ? ' · <b style="color:var(--bad)">Entrega passada (' + fecha(e.dataEntrega) + ')</b>' : d <= 7 ? ' · <b style="color:#9a7020">Entrega ' + fecha(e.dataEntrega) + ' (' + d + ' dies)</b>' : ' · Entrega ' + fecha(e.dataEntrega); })() : (e.dataEntrega ? ' · Entrega ' + fecha(e.dataEntrega) : '')}${e.dataFi ? ' · Finalitzat ' + fecha(e.dataFi) : ''}</p></div>
+        <div><h2>${esc(e.descripcio)}</h2><p class="mute">${esc(e.client)}${e.dataCreacio ? ' · Creat ' + fecha(e.dataCreacio) : ''}${e.dataEntrega && e.estat !== 'finalitzat' ? (() => { const d = Math.ceil((new Date(e.dataEntrega) - new Date()) / 86400000); return d < 0 ? ' · <b style="color:var(--bad)">Entrega passada (' + fecha(e.dataEntrega) + ')</b>' : d <= 7 ? ' · <b style="color:var(--mark)">Entrega ' + fecha(e.dataEntrega) + ' (' + d + ' dies)</b>' : ' · Entrega ' + fecha(e.dataEntrega); })() : (e.dataEntrega ? ' · Entrega ' + fecha(e.dataEntrega) : '')}${e.dataFi ? ' · Finalitzat ' + fecha(e.dataFi) : ''}</p></div>
         <div style="text-align:right">${e.efectiu ? '<span class="enc-badge enc-efectiu">Efectiu</span> ' : ''}${encPagamentBadge(e)}</div>
       </div>
       <div class="grid g4" style="margin-top:14px">
@@ -824,10 +899,10 @@ function vResumen() {
     <div class="kpi ${benef >= 0 ? 'pos' : 'neg'}"><span>Benefici brut</span><span class="num">${eur(benef)}</span><span class="mute">ingressos − despeses</span></div>
     <div class="kpi ${benefNet >= 0 ? 'pos' : 'neg'}"><span>Benefici net</span><span class="num">${eur(benefNet)}</span><span class="mute">després d'IRPF retingut (${eur(S.irpf)})</span></div>
   </div>
-  ${cashTotal > 0 ? `<div class="card" style="margin-bottom:18px;border-left:4px solid #3a6a50">
+  ${cashTotal > 0 ? `<div class="card" style="margin-bottom:18px;border-left:4px solid var(--ok)">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px">
       <div><h2>Pagaments en efectiu</h2><p class="mute">Aquests imports no es compten en els beneficis generals.</p></div>
-      <div style="text-align:right"><span class="mute">Total efectiu</span><br><b style="font-size:22px;color:#3a6a50">${eur(cashTotal)}</b></div>
+      <div style="text-align:right"><span class="mute">Total efectiu</span><br><b style="font-size:22px;color:var(--ok)">${eur(cashTotal)}</b></div>
     </div>
     <table><thead><tr><th>Client</th><th>Descripció</th><th class="r">Cobrat</th><th class="r">Total</th><th>Estat</th></tr></thead><tbody>
     ${encCash.map(e => `<tr><td>${esc(e.client)}</td><td>${esc(e.descripcio)}</td><td class="r"><b>${eur(num(e.pagat))}</b></td><td class="r">${eur(encTotal(e))}</td><td>${e.estat === 'finalitzat' ? '<span class="enc-badge enc-pagat">Finalitzat</span>' : '<span class="enc-badge enc-parcial">En curs</span>'}</td></tr>`).join('')}
@@ -937,6 +1012,12 @@ async function exportarPDF(f) {
 /* ============ Acciones (clic) ============ */
 const A = {
   ir: b => ir(b.dataset.v),
+  toggleTheme: () => {
+    const on = document.documentElement.classList.toggle('classic');
+    localStorage.setItem('theme', on ? 'classic' : 'cozy');
+    const lbl = document.getElementById('themeLabel');
+    if (lbl) lbl.textContent = on ? 'Tema cozy' : 'Tema clàssic';
+  },
   /* inventario */
   mas: b => { setS(b.dataset.t, b.dataset.l, getS(b.dataset.t, b.dataset.l) + 1); guardar(); render(); },
   menos: b => { setS(b.dataset.t, b.dataset.l, getS(b.dataset.t, b.dataset.l) - 1); guardar(); render(); },
