@@ -951,10 +951,14 @@ const A = {
   elegirImagenEdit: async () => {
     if (!gastoEditando) return;
     const n = await api.elegirImagen(); if (!n) return;
-    if (gastoEditando.imagen) api.borrarImagen(gastoEditando.imagen);
+    if (gastoEditando.imagen && gastoEditando.imagen !== gastoEditando._origImagen) api.borrarImagen(gastoEditando.imagen);
     gastoEditando.imagen = n; render();
   },
-  quitarImagenEdit: () => { if (!gastoEditando) return; api.borrarImagen(gastoEditando.imagen); gastoEditando.imagen = ''; render(); },
+  quitarImagenEdit: () => {
+    if (!gastoEditando) return;
+    if (gastoEditando.imagen && gastoEditando.imagen !== gastoEditando._origImagen) api.borrarImagen(gastoEditando.imagen);
+    gastoEditando.imagen = ''; render();
+  },
   addGasto: async () => {
     const g = gastoNuevo;
     if (!g.concepto.trim()) return toast('Afegeix una descripció de la despesa', 'err');
@@ -967,10 +971,13 @@ const A = {
   },
   editGasto: b => {
     const g = D.gastos.find(x => x.id === b.dataset.id); if (!g) return;
-    gastoEditando = { _id: g.id, fecha: g.fecha, concepto: g.concepto, categoria: g.categoria || '', importe: g.importe, ivaPct: g.ivaPct || _ivaReversePct(g.importe, g.iva), imagen: g.imagen || '' };
+    gastoEditando = { _id: g.id, fecha: g.fecha, concepto: g.concepto, categoria: g.categoria || '', importe: g.importe, ivaPct: g.ivaPct || _ivaReversePct(g.importe, g.iva), imagen: g.imagen || '', _origImagen: g.imagen || '' };
     render(); $('#main').scrollTop = 0;
   },
-  cancelEditGasto: () => { gastoEditando = null; render(); },
+  cancelEditGasto: () => {
+    if (gastoEditando && gastoEditando.imagen && gastoEditando.imagen !== gastoEditando._origImagen) api.borrarImagen(gastoEditando.imagen);
+    gastoEditando = null; render();
+  },
   guardarEditGasto: async () => {
     const g = gastoEditando; if (!g) return;
     if (!g.concepto.trim()) return toast('Afegeix una descripció', 'err');
@@ -978,6 +985,7 @@ const A = {
     const pct = num(g.ivaPct || 21);
     const ivaCalc = pct > 0 ? r2(num(g.importe) * pct / (100 + pct)) : 0;
     const orig = D.gastos.find(x => x.id === g._id); if (!orig) return;
+    if (g._origImagen && g.imagen !== g._origImagen) api.borrarImagen(g._origImagen);
     orig.fecha = g.fecha || hoy(); orig.concepto = g.concepto.trim(); orig.categoria = g.categoria.trim();
     orig.importe = num(g.importe); orig.iva = ivaCalc; orig.ivaPct = g.ivaPct; orig.imagen = g.imagen;
     gastoEditando = null;
