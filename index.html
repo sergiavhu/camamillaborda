@@ -1487,8 +1487,8 @@ if (!window.api) {
   } else {
     /* --- Mode servidor local (npm run web) --- */
     window.api = {
-      cargar: () => fetch('/api/datos').then(r => r.json()),
-      guardar: d => fetch('/api/datos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }),
+      cargar: () => fetch('/api/datos').then(r => { if (!r.ok) throw new Error('Error carregant dades (HTTP ' + r.status + ')'); return r.json(); }),
+      guardar: d => fetch('/api/datos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(r => { if (!r.ok) throw new Error(r.status); return r; }),
       elegirImagen: () => _filePickWeb(async f => {
         const isPdf = /\.pdf$/i.test(f.name);
         const body = isPdf ? f : await comprimirImatge(f);
