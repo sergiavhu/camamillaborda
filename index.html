@@ -1371,7 +1371,18 @@ const DADES_DEFECTE = () => ({
 
 function _mergeDefecte(d) {
   const base = DADES_DEFECTE();
-  return { ...base, ...d, ajustes: { ...base.ajustes, ...(d.ajustes || {}), emisor: { ...base.ajustes.emisor, ...((d.ajustes || {}).emisor || {}) } } };
+  const merged = { ...base, ...d, ajustes: { ...base.ajustes, ...(d.ajustes || {}), emisor: { ...base.ajustes.emisor, ...((d.ajustes || {}).emisor || {}) } } };
+  if (merged.stock && merged.tipos && merged.lugares) {
+    const tIds = new Set(merged.tipos.map(t => t.id));
+    const lIds = new Set(merged.lugares.map(l => l.id));
+    for (const tId of Object.keys(merged.stock)) {
+      if (!tIds.has(tId)) { delete merged.stock[tId]; continue; }
+      for (const lId of Object.keys(merged.stock[tId])) {
+        if (!lIds.has(lId)) delete merged.stock[tId][lId];
+      }
+    }
+  }
+  return merged;
 }
 
 /* ============ API web ============ */
