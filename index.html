@@ -1493,6 +1493,7 @@ if (!window.api) {
 
 /* ============ Login i arrencada ============ */
 async function startApp() {
+  $('#main').innerHTML = '<div class="empty" style="margin-top:80px"><p>Carregant dades…</p></div>';
   try {
     const r = await api.cargar();
     D = r.data; IMGURL = r.imgUrl;
