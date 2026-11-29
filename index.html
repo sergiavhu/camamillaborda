@@ -221,7 +221,8 @@ tr.editing{background:#fffde7!important}
 /* ============ Utilidades ============ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = n => new Intl.NumberFormat('ca-ES',{style:'currency',currency:'EUR'}).format(n || 0);
+const _eurFmt = new Intl.NumberFormat('ca-ES',{style:'currency',currency:'EUR'});
+const eur = n => _eurFmt.format(n || 0);
 const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const uid = () => Math.random().toString(36).slice(2, 9);
 const isoDe = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
