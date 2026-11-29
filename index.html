@@ -1382,6 +1382,13 @@ const DADES_DEFECTE = () => ({
 function _mergeDefecte(d) {
   const base = DADES_DEFECTE();
   const merged = { ...base, ...d, ajustes: { ...base.ajustes, ...(d.ajustes || {}), emisor: { ...base.ajustes.emisor, ...((d.ajustes || {}).emisor || {}) } } };
+  merged.tipos = Array.isArray(merged.tipos) ? merged.tipos : base.tipos;
+  merged.lugares = Array.isArray(merged.lugares) ? merged.lugares : base.lugares;
+  merged.stock = merged.stock && typeof merged.stock === 'object' && !Array.isArray(merged.stock) ? merged.stock : {};
+  merged.facturas = Array.isArray(merged.facturas) ? merged.facturas : [];
+  merged.gastos = Array.isArray(merged.gastos) ? merged.gastos : [];
+  merged.encarrecs = Array.isArray(merged.encarrecs) ? merged.encarrecs : [];
+  merged.fires = Array.isArray(merged.fires) ? merged.fires : [];
   if (merged.stock && merged.tipos && merged.lugares) {
     const tIds = new Set(merged.tipos.map(t => t.id));
     const lIds = new Set(merged.lugares.map(l => l.id));
@@ -1523,10 +1530,6 @@ async function startApp() {
   try {
     const r = await api.cargar();
     D = r.data; IMGURL = r.imgUrl;
-    if (!D.gastos) D.gastos = [];
-    if (!D.facturas) D.facturas = [];
-    if (!D.encarrecs) D.encarrecs = [];
-    if (!D.fires) D.fires = [];
     $('#login').style.display = 'none';
     $('#side').style.display = '';
     render();
