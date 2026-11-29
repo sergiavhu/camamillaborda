@@ -233,6 +233,7 @@ let D, IMGURL, vista = 'inicio', borrador = null;
 let gastoNuevo = { fecha: '', concepto: '', categoria: '', importe: '', iva: '', ivaPct: '21', imagen: '' };
 let gastoEditando = null;
 let rango = null;
+const enRango = d => (!rango || !rango.desde || d >= rango.desde) && (!rango || !rango.hasta || d <= rango.hasta);
 let filtroInv = '', filtroFac = '', filtroGas = '', filtroEnc = '';
 let encTab = 'pendents';
 let filtroFires = '';
@@ -729,10 +730,10 @@ function presetRango(p) {
 
 function vResumen() {
   if (!rango) rango = presetRango('trim');
-  const en = d => (!rango.desde || d >= rango.desde) && (!rango.hasta || d <= rango.hasta);
-  const facsAll = D.facturas.filter(f => en(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+  const facsAll = D.facturas.filter(f => enRango(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const facs = facsAll.filter(f => !f.efectiu);
-  const gas = D.gastos.filter(g => en(g.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const gas = D.gastos.filter(g => enRango(g.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const encCash = (D.encarrecs || []).filter(e => e.efectiu && num(e.pagat) > 0 && en(e.dataCreacio));
   const cashTotal = r2(encCash.reduce((s, e) => s + num(e.pagat), 0));
   const S = facs.reduce((s, f) => { const c = calc(f); s.base += c.base; s.iva += c.iva; s.irpf += c.irpf; s.total += c.total; return s; }, { base: 0, iva: 0, irpf: 0, total: 0 });
@@ -1136,8 +1137,8 @@ const A = {
   preset: b => { rango = presetRango(b.dataset.p); render(); },
   csvFactures: () => {
     if (!rango) rango = presetRango('trim');
-    const en = d => (!rango.desde || d >= rango.desde) && (!rango.hasta || d <= rango.hasta);
-    const facs = D.facturas.filter(f => en(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const facs = D.facturas.filter(f => enRango(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
     if (!facs.length) return toast('No hi ha factures en aquest període', 'err');
     const files = facs.map(f => { const c = calc(f); return [f.numero, fecha(f.fecha), f.cliente.nombre, f.cliente.nif, r2(c.base), num(f.iva), r2(c.iva), num(f.irpf), r2(c.irpf), r2(c.total), f.pago, f.lineas.map(l => l.desc).join(' | ')]; });
     descarregarCSV('factures_' + (rango.desde || 'tot') + '_' + (rango.hasta || 'tot') + '.csv',
@@ -1146,8 +1147,8 @@ const A = {
   },
   csvDespeses: () => {
     if (!rango) rango = presetRango('trim');
-    const en = d => (!rango.desde || d >= rango.desde) && (!rango.hasta || d <= rango.hasta);
-    const gas = D.gastos.filter(g => en(g.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const gas = D.gastos.filter(g => enRango(g.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
     if (!gas.length) return toast('No hi ha despeses en aquest període', 'err');
     const files = gas.map(g => [fecha(g.fecha), g.concepto, g.categoria, r2(num(g.importe)), r2(num(g.iva)), r2(num(g.importe) - num(g.iva))]);
     descarregarCSV('despeses_' + (rango.desde || 'tot') + '_' + (rango.hasta || 'tot') + '.csv',
@@ -1156,8 +1157,8 @@ const A = {
   },
   pdfFactures: () => {
     if (!rango) rango = presetRango('trim');
-    const en = d => (!rango.desde || d >= rango.desde) && (!rango.hasta || d <= rango.hasta);
-    const facs = D.facturas.filter(f => en(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const facs = D.facturas.filter(f => enRango(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
     if (!facs.length) return toast('No hi ha factures en aquest període', 'err');
     let estils = null;
     const pags = facs.map(f => {
@@ -1174,8 +1175,8 @@ const A = {
   },
   zipFactures: () => {
     if (!rango) rango = presetRango('trim');
-    const en = d => (!rango.desde || d >= rango.desde) && (!rango.hasta || d <= rango.hasta);
-    const facs = D.facturas.filter(f => en(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const facs = D.facturas.filter(f => enRango(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
     if (!facs.length) return toast('No hi ha factures en aquest període', 'err');
     const fitxers = facs.map(f => ({ name: 'Factura_' + f.numero.replace(/[\\/:*?"<>|]/g, '-') + '.html', data: facturaHTML(f) }));
     descarregarBlob(crearZip(fitxers), 'factures_' + (rango.desde || 'tot') + '_' + (rango.hasta || 'tot') + '.zip');
@@ -1183,8 +1184,8 @@ const A = {
   },
   zipDespeses: async () => {
     if (!rango) rango = presetRango('trim');
-    const en = d => (!rango.desde || d >= rango.desde) && (!rango.hasta || d <= rango.hasta);
-    const gas = D.gastos.filter(g => en(g.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const gas = D.gastos.filter(g => enRango(g.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
     if (!gas.length) return toast('No hi ha despeses en aquest període', 'err');
     toast('Preparant ZIP de tiquets…');
     const fitxers = [];
