@@ -237,9 +237,9 @@ let filtroInv = '', filtroFac = '', filtroGas = '', filtroEnc = '';
 let encTab = 'pendents';
 let filtroFires = '';
 
+const csvEsc = v => { const s = String(v ?? '').replace(/"/g, '""'); return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s + '"' : s; };
 function descarregarCSV(nom, capçaleres, files) {
-  const csvEsc = v => { const s = String(v ?? '').replace(/"/g, '""'); return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s + '"' : s; };
-  const csv = '﻿' + [capçaleres.join(','), ...files.map(f => f.map(csvEsc).join(','))].join('\r\n');
+  const csv = '﻿' + [capçaleres.map(csvEsc).join(','), ...files.map(f => f.map(csvEsc).join(','))].join('\r\n');
   descarregarBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), nom);
 }
 function descarregarBlob(blob, nom) {
@@ -1188,8 +1188,7 @@ const A = {
     toast('Preparant ZIP de tiquets…');
     const fitxers = [];
     const csvRows = gas.map(g => [fecha(g.fecha), g.concepto, g.categoria, r2(num(g.importe)), r2(num(g.iva)), r2(num(g.importe) - num(g.iva))]);
-    const csvEsc = v => { const s = String(v ?? '').replace(/"/g, '""'); return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s + '"' : s; };
-    fitxers.push({ name: 'resum_despeses.csv', data: '﻿' + ['Data,Descripció,Categoria,Import,IVA,Base', ...csvRows.map(r => r.map(csvEsc).join(','))].join('\r\n') });
+    fitxers.push({ name: 'resum_despeses.csv', data: '﻿' + [['Data','Descripció','Categoria','Import','IVA','Base'].map(csvEsc).join(','), ...csvRows.map(r => r.map(csvEsc).join(','))].join('\r\n') });
     for (const g of gas) {
       if (g.imagen) {
         try {
