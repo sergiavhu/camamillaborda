@@ -186,6 +186,48 @@ tr.editing{background:#fffde7!important}
   th,td{padding:8px 6px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#e0e4ed; --ink2:#a0a8be; --mute:#7b8397;
+    --bg:#111622; --card:#1a2030; --line:#2a3245; --soft:#1e2738;
+    --blue:#5b7aff; --blue-d:#4a66e0; --mark:#ffd84a;
+    --ok:#34d399; --bad:#f87171; --side:#0d1119;
+  }
+  body{color-scheme:dark}
+  .btn{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .btn:hover{border-color:#4a5570}
+  .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.pri:hover{background:var(--blue-d)}
+  input,select,textarea{background:var(--soft);border-color:var(--line);color:var(--ink)}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue);outline-color:#3b4f8a}
+  .step{border-color:var(--line);background:var(--card)}
+  .step button{background:var(--soft)}
+  .step input{background:var(--card);color:var(--ink)}
+  .filtre{background-color:var(--soft);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a0a8be' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E")}
+  .chip{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .x:hover{background:#3a2020}
+  tbody tr:hover{background:#1e2738}
+  .tile:hover{box-shadow:0 0 0 3px #2a3a6b}
+  .tile.main{background:#0d1220;border-color:#0d1220}
+  .tile.main:hover{box-shadow:0 0 0 3px var(--mark)}
+  .tile.main p{color:#6b7590}
+  .warn{background:#2a2510;border-color:#554a1a}
+  .stock-ok{background:#0f2a1a}.stock-warn{background:#2a2510}.stock-low{background:#2a1515}
+  .stock-ok .step{border-color:#1a4a2a}.stock-warn .step{border-color:#4a3a10}.stock-low .step{border-color:#4a1a1a}
+  .enc-pagat{background:#0f2a1a;color:#34d399}.enc-parcial{background:#2a2510;color:#fbbf24}.enc-pendent{background:#2a1515;color:#f87171}
+  .enc-efectiu{background:#0f1a2a;color:#60a5fa}
+  #modal{background:rgba(0,0,0,.88)}
+  #modal img{background:var(--card)}
+  #toast{background:#2a3245;color:var(--ink)}
+  #saveStatus.saving{background:#2a2510;color:#fbbf24}
+  #saveStatus.saved{background:#0f2a1a;color:#34d399}
+  #saveStatus.err{background:#2a1515;color:#f87171}
+  tr.editing{background:#2a2510!important}
+  .edit-mode{border-color:var(--blue)!important;box-shadow:0 0 0 2px #2a3a6b}
+  .login-box{background:var(--card);border-color:var(--line)}
+  .kpi{background:var(--card);border-color:var(--line)}
+  .mini div{background:var(--card)}
+}
 </style>
 </head>
 <body>
