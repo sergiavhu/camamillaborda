@@ -307,7 +307,7 @@ function comprimirImatge(file, maxPx, qual) {
       c.getContext('2d').drawImage(img, 0, 0, w, h);
       c.toBlob(b => { URL.revokeObjectURL(img.src); resolve(b || file); }, 'image/jpeg', qual);
     };
-    img.onerror = () => resolve(file);
+    img.onerror = () => { URL.revokeObjectURL(img.src); resolve(file); };
     img.src = URL.createObjectURL(file);
   });
 }
