@@ -203,9 +203,9 @@ tr.editing{background:#fffde7!important}
   <button class="nav" data-a="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9"/></svg>Sortir</button>
 </aside>
 <main id="main"></main>
-<div id="modal" data-a="cerrarModal"></div>
-<div id="toast"></div>
-<div id="saveStatus"></div>
+<div id="modal" data-a="cerrarModal" role="dialog" aria-modal="true"></div>
+<div id="toast" role="alert" aria-live="assertive"></div>
+<div id="saveStatus" role="status" aria-live="polite"></div>
 <div id="login">
   <div class="login-box">
     <h1>Gestor d'Estudi</h1>
