@@ -525,7 +525,7 @@ function vGastos() {
   const cats = [...new Set(['Materials', 'Paper', 'Pintura i tinta', 'Programari', 'Enviaments', 'Altres', ...D.gastos.map(x => x.categoria).filter(Boolean)])];
   const tots = [...D.gastos].sort((a, b) => b.fecha.localeCompare(a.fecha));
   const q = filtroGas.toLowerCase();
-  const lista = q ? tots.filter(x => x.concepto.toLowerCase().includes(q) || (x.categoria || '').toLowerCase().includes(q) || fecha(x.fecha).includes(q)) : tots;
+  const lista = q ? tots.filter(x => x.concepto.toLowerCase().includes(q) || (x.categoria || '').toLowerCase().includes(q) || fecha(x.fecha).includes(q) || String(x.importe).includes(q)) : tots;
   const miniatura = n => !n ? '<div class="thumb"></div>' : /\.pdf$/i.test(n)
     ? `<div class="pdfico" data-a="abrirArchivo" data-n="${esc(n)}" title="Obrir PDF">PDF</div>`
     : `<img class="thumb" src="${IMGURL}/${encodeURIComponent(n)}" data-a="verImagen" data-n="${esc(n)}" alt="Tiquet">`;
