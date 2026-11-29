@@ -1445,7 +1445,12 @@ if (!window.api) {
     function _authHeaders() {
       return { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + _token };
     }
-    const _sb = (path, opts = {}) => fetch(SUPABASE_URL + path, { ...opts, headers: { ..._authHeaders(), ...(opts.headers || {}) } });
+    const _sbRaw = (path, opts = {}) => fetch(SUPABASE_URL + path, { ...opts, headers: { ..._authHeaders(), ...(opts.headers || {}) } });
+    const _sb = async (path, opts = {}) => {
+      let r = await _sbRaw(path, opts);
+      if (r.status === 401 && await _refreshToken()) r = await _sbRaw(path, opts);
+      return r;
+    };
     const _sbj = (path, opts = {}) => _sb(path, { ...opts, headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers || {}) } });
     const _imgBase = SUPABASE_URL + '/storage/v1/object/public/imagenes';
 
