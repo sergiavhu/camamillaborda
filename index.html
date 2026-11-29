@@ -152,7 +152,9 @@ tbody tr:hover{background:#fafbfd}
 #saveStatus{position:fixed;top:10px;right:14px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:16px;z-index:30;pointer-events:none;opacity:0;transition:opacity .3s}
 #saveStatus.saving{opacity:1;background:#fff3cd;color:#856404}
 #saveStatus.saved{opacity:1;background:#d4edda;color:#1f8a5b}
-#saveStatus.err{opacity:1;background:#ffebee;color:var(--bad)}
+#saveStatus.err{opacity:1;background:#ffebee;color:var(--bad);cursor:pointer;pointer-events:auto}
+tr.editing{background:#fffde7!important}
+.edit-mode{border-color:var(--blue)!important;box-shadow:0 0 0 2px #c9d2fb}
 
 /* Login */
 #login{display:flex;align-items:center;justify-content:center;height:100%;width:100%;position:fixed;inset:0;background:var(--bg);z-index:50}
@@ -229,6 +231,7 @@ const num = v => parseFloat(String(v).replace(',', '.')) || 0;
 
 let D, IMGURL, vista = 'inicio', borrador = null;
 let gastoNuevo = { fecha: '', concepto: '', categoria: '', importe: '', iva: '', ivaPct: '21', imagen: '' };
+let gastoEditando = null;
 let rango = null;
 let filtroInv = '', filtroFac = '', filtroGas = '', filtroEnc = '';
 let encTab = 'pendents';
@@ -342,7 +345,7 @@ function guardar() {
         return;
       } catch (e) {
         if (i < 2) await new Promise(ok => setTimeout(ok, 500 * (i + 1)));
-        else { _saving = false; _showSave('err', 'Error desant'); toast('Error desant — comprova la connexió', 'err'); }
+        else { _saving = false; _showSave('err', 'Error desant ↻ Reintentar'); toast('Error desant — clica al botó per reintentar', 'err'); }
       }
     }
   });
@@ -509,8 +512,16 @@ function updTotales() {
   borrador.lineas.forEach((l, i) => { const e = $('#imp-' + i); if (e) e.textContent = eur(num(l.cant) * num(l.precio)); });
 }
 
+function _ivaReversePct(importe, iva) {
+  const base = num(importe) - num(iva);
+  if (base <= 0) return '21';
+  const pct = Math.round(num(iva) / base * 100);
+  return [0, 4, 10, 21].includes(pct) ? String(pct) : '21';
+}
 function vGastos() {
-  const g = gastoNuevo; if (!g.fecha) g.fecha = hoy();
+  const isEdit = !!gastoEditando;
+  const g = isEdit ? gastoEditando : gastoNuevo;
+  if (!g.fecha) g.fecha = hoy();
   const cats = [...new Set(['Materials', 'Paper', 'Pintura i tinta', 'Programari', 'Enviaments', 'Altres', ...D.gastos.map(x => x.categoria).filter(Boolean)])];
   const tots = [...D.gastos].sort((a, b) => b.fecha.localeCompare(a.fecha));
   const q = filtroGas.toLowerCase();
@@ -518,9 +529,11 @@ function vGastos() {
   const miniatura = n => !n ? '<div class="thumb"></div>' : /\.pdf$/i.test(n)
     ? `<div class="pdfico" data-a="abrirArchivo" data-n="${esc(n)}" title="Obrir PDF">PDF</div>`
     : `<img class="thumb" src="${IMGURL}/${encodeURIComponent(n)}" data-a="verImagen" data-n="${esc(n)}" alt="Tiquet">`;
+  const imgAction = isEdit ? 'elegirImagenEdit' : 'elegirImagen';
+  const imgRemoveAction = isEdit ? 'quitarImagenEdit' : 'quitarImagenNueva';
   return `
   <header class="top"><div><h1>Despeses</h1><p>Desa cada compra de materials amb la seva foto i descripció.</p></div></header>
-  <div class="card"><h2>Nova despesa</h2>
+  <div class="card${isEdit ? ' edit-mode' : ''}"><h2>${isEdit ? 'Editar despesa' : 'Nova despesa'}</h2>
     <div class="grid g4">
       <div><label for="gFec">Data</label><input id="gFec" type="date" data-g="fecha" value="${esc(g.fecha)}"></div>
       <div style="grid-column:span 2"><label for="gCon">Descripció</label><input id="gCon" data-g="concepto" value="${esc(g.concepto)}" placeholder="Ex. Aquarel·les i paper de 300 g"></div>
@@ -528,16 +541,24 @@ function vGastos() {
       <div><label for="gImp">Import total amb IVA (€)</label><input id="gImp" type="number" step="0.01" min="0" data-g="importe" value="${esc(g.importe)}"></div>
       <div><label for="gIvaPct">IVA de la despesa (%)</label><select id="gIvaPct" data-g="ivaPct"><option value="0"${(g.ivaPct||'21')==='0'?' selected':''}>0% (exempt)</option><option value="4"${(g.ivaPct||'21')==='4'?' selected':''}>4%</option><option value="10"${(g.ivaPct||'21')==='10'?' selected':''}>10%</option><option value="21"${!g.ivaPct||(g.ivaPct||'21')==='21'?' selected':''}>21%</option></select></div>
       <div style="grid-column:span 2"><label>Foto o tiquet</label><div class="row" style="align-items:center">
-        <button class="btn" data-a="elegirImagen">${g.imagen ? 'Canviar imatge' : 'Pujar imatge…'}</button>
-        ${g.imagen ? `<span>${miniatura(g.imagen)}</span><button class="x" data-a="quitarImagenNueva" title="Treure imatge">×</button>` : '<span class="mute">Imatge o PDF del tiquet</span>'}</div></div>
+        <button class="btn" data-a="${imgAction}">${g.imagen ? 'Canviar imatge' : 'Pujar imatge…'}</button>
+        ${g.imagen ? `<span>${miniatura(g.imagen)}</span><button class="x" data-a="${imgRemoveAction}" title="Treure imatge">×</button>` : '<span class="mute">Imatge o PDF del tiquet</span>'}</div></div>
     </div>
-    <p style="margin-top:14px"><button class="btn pri" data-a="addGasto">Desar despesa</button></p>
+    <p style="margin-top:14px">${isEdit
+      ? `<button class="btn pri" data-a="guardarEditGasto">Actualitzar despesa</button> <button class="btn" data-a="cancelEditGasto">Cancel·lar</button>`
+      : `<button class="btn pri" data-a="addGasto">Desar despesa</button>`}</p>
   </div>
+  <div class="card" style="padding:14px 20px"><div class="row" style="align-items:center;gap:14px">
+    <span style="font-weight:600;white-space:nowrap">Descarregar CSV:</span>
+    <div><label style="margin:0;font-size:12px">Des de</label><input type="date" id="gasCsvDesde" style="width:auto;padding:5px 8px"></div>
+    <div><label style="margin:0;font-size:12px">Fins a</label><input type="date" id="gasCsvFins" style="width:auto;padding:5px 8px"></div>
+    <button class="btn" data-a="csvGastos">Descarregar CSV</button>
+  </div></div>
   ${tots.length > 3 ? `<div style="margin-bottom:14px"><input class="filtre" data-fil="gas" placeholder="Buscar despesa…" value="${esc(filtroGas)}"></div>` : ''}
   <div class="card scroll"><h2>Despeses registrades${q ? ` <span class="mute" style="font-weight:400">(${lista.length} de ${tots.length})</span>` : ''}</h2>
   ${lista.length ? `<table><thead><tr><th></th><th>Data</th><th>Descripció</th><th>Categoria</th><th class="r">Base</th><th class="r">IVA</th><th class="r">Total</th><th></th></tr></thead><tbody>
-    ${lista.map(x => { const xi = num(x.iva), xb = r2(num(x.importe) - xi); return `<tr><td>${miniatura(x.imagen)}</td><td>${fecha(x.fecha)}</td><td>${esc(x.concepto)}</td><td>${esc(x.categoria)}</td><td class="r">${eur(xb)}</td><td class="r mute">${eur(xi)}</td><td class="r"><b>${eur(num(x.importe))}</b></td>
-    <td><button class="x" data-a="delGasto" data-id="${x.id}" title="Eliminar">×</button></td></tr>`; }).join('')}</tbody>
+    ${lista.map(x => { const xi = num(x.iva), xb = r2(num(x.importe) - xi); return `<tr${isEdit && gastoEditando._id === x.id ? ' class="editing"' : ''}><td>${miniatura(x.imagen)}</td><td>${fecha(x.fecha)}</td><td>${esc(x.concepto)}</td><td>${esc(x.categoria)}</td><td class="r">${eur(xb)}</td><td class="r mute">${eur(xi)}</td><td class="r"><b>${eur(num(x.importe))}</b></td>
+    <td><button class="x" data-a="editGasto" data-id="${x.id}" title="Editar" style="color:var(--blue)">✎</button><button class="x" data-a="delGasto" data-id="${x.id}" title="Eliminar">×</button></td></tr>`; }).join('')}</tbody>
     <tfoot><tr><td colspan="4">Total</td><td class="r">${eur(lista.reduce((s, x) => s + num(x.importe) - num(x.iva), 0))}</td><td class="r">${eur(lista.reduce((s, x) => s + num(x.iva), 0))}</td><td class="r">${eur(lista.reduce((s, x) => s + num(x.importe), 0))}</td><td></td></tr></tfoot></table>`
   : `<div class="empty">${q ? 'Cap despesa coincideix amb la cerca.' : 'Encara no has registrat despeses.'}</div>`}</div>`;
 }
@@ -927,21 +948,55 @@ const A = {
     gastoNuevo.imagen = n; render();
   },
   quitarImagenNueva: () => { api.borrarImagen(gastoNuevo.imagen); gastoNuevo.imagen = ''; render(); },
+  elegirImagenEdit: async () => {
+    if (!gastoEditando) return;
+    const n = await api.elegirImagen(); if (!n) return;
+    if (gastoEditando.imagen) api.borrarImagen(gastoEditando.imagen);
+    gastoEditando.imagen = n; render();
+  },
+  quitarImagenEdit: () => { if (!gastoEditando) return; api.borrarImagen(gastoEditando.imagen); gastoEditando.imagen = ''; render(); },
   addGasto: async () => {
     const g = gastoNuevo;
     if (!g.concepto.trim()) return toast('Afegeix una descripció de la despesa', 'err');
     if (!(num(g.importe) > 0)) return toast('Indica l\'import', 'err');
     const pct = num(g.ivaPct || 21);
     const ivaCalc = pct > 0 ? r2(num(g.importe) * pct / (100 + pct)) : 0;
-    D.gastos.push({ id: uid(), fecha: g.fecha || hoy(), concepto: g.concepto.trim(), categoria: g.categoria.trim(), importe: num(g.importe), iva: ivaCalc, imagen: g.imagen });
+    D.gastos.push({ id: uid(), fecha: g.fecha || hoy(), concepto: g.concepto.trim(), categoria: g.categoria.trim(), importe: num(g.importe), iva: ivaCalc, ivaPct: g.ivaPct, imagen: g.imagen });
     gastoNuevo = { fecha: '', concepto: '', categoria: '', importe: '', iva: '', ivaPct: '21', imagen: '' };
     await guardar(); render(); toast('Despesa desada');
+  },
+  editGasto: b => {
+    const g = D.gastos.find(x => x.id === b.dataset.id); if (!g) return;
+    gastoEditando = { _id: g.id, fecha: g.fecha, concepto: g.concepto, categoria: g.categoria || '', importe: g.importe, ivaPct: g.ivaPct || _ivaReversePct(g.importe, g.iva), imagen: g.imagen || '' };
+    render(); $('#main').scrollTop = 0;
+  },
+  cancelEditGasto: () => { gastoEditando = null; render(); },
+  guardarEditGasto: async () => {
+    const g = gastoEditando; if (!g) return;
+    if (!g.concepto.trim()) return toast('Afegeix una descripció', 'err');
+    if (!(num(g.importe) > 0)) return toast('Indica l\'import', 'err');
+    const pct = num(g.ivaPct || 21);
+    const ivaCalc = pct > 0 ? r2(num(g.importe) * pct / (100 + pct)) : 0;
+    const orig = D.gastos.find(x => x.id === g._id); if (!orig) return;
+    orig.fecha = g.fecha || hoy(); orig.concepto = g.concepto.trim(); orig.categoria = g.categoria.trim();
+    orig.importe = num(g.importe); orig.iva = ivaCalc; orig.ivaPct = g.ivaPct; orig.imagen = g.imagen;
+    gastoEditando = null;
+    await guardar(); render(); toast('Despesa actualitzada');
   },
   delGasto: async b => {
     const g = D.gastos.find(x => x.id === b.dataset.id);
     if (!confirm(`Eliminar la despesa «${g.concepto}»?`)) return;
     if (g.imagen) api.borrarImagen(g.imagen);
     D.gastos = D.gastos.filter(x => x.id !== g.id); await guardar(); render();
+  },
+  csvGastos: () => {
+    const desde = $('#gasCsvDesde') ? $('#gasCsvDesde').value : '';
+    const fins = $('#gasCsvFins') ? $('#gasCsvFins').value : '';
+    const gas = D.gastos.filter(g => (!desde || g.fecha >= desde) && (!fins || g.fecha <= fins)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    if (!gas.length) return toast('No hi ha despeses en aquest període', 'err');
+    const files = gas.map(g => [fecha(g.fecha), g.concepto, g.categoria, r2(num(g.importe)), r2(num(g.iva)), r2(num(g.importe) - num(g.iva))]);
+    descarregarCSV('despeses_' + (desde || 'tot') + '_' + (fins || 'tot') + '.csv', ['Data', 'Descripció', 'Categoria', 'Import total', 'IVA', 'Base'], files);
+    toast('CSV de despeses descarregat');
   },
   verImagen: b => { $('#modal').innerHTML = `<img src="${IMGURL}/${encodeURIComponent(b.dataset.n)}" alt="Tiquet ampliat">`; $('#modal').classList.add('on'); },
   abrirArchivo: b => api.abrirArchivo(b.dataset.n),
@@ -1192,6 +1247,7 @@ const A = {
     fi.click();
   },
   abrirCarpeta: () => api.abrirCarpeta(),
+  retryLoad: () => startApp(),
   logout: () => { if (window.auth) auth.logout(); }
 };
 
@@ -1239,13 +1295,15 @@ document.addEventListener('input', e => {
     _dirty = true;
     updTotales();
   } else if (vista === 'gastos' && d.g) {
-    gastoNuevo[d.g] = t.value;
+    if (gastoEditando) gastoEditando[d.g] = t.value;
+    else gastoNuevo[d.g] = t.value;
   }
 });
 
 /* Cambios confirmados (al salir del campo) */
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
+  if (vista === 'gastos' && d.g) { if (gastoEditando) gastoEditando[d.g] = t.value; else gastoNuevo[d.g] = t.value; }
   if (t.id === 'ecTipus') { const lbl = $('#ecPreuLbl'); if (lbl) lbl.textContent = t.value === 'hores' ? 'Preu per hora (€)' : 'Preu total (€)'; }
   if (d.a === 'setStock') { setS(d.t, d.l, num(t.value)); guardar(); render(); }
   else if (d.s) {
@@ -1283,9 +1341,10 @@ function render() {
 function ir(v) {
   if (_saving && !confirm('S\'estan desant canvis. Vols sortir igualment?')) return;
   if (_dirty && !_saving && !confirm('Hi ha canvis sense guardar. Vols sortir igualment?')) return;
-  vista = v; filtroInv = filtroFac = filtroGas = filtroEnc = filtroFires = ''; render(); $('#main').scrollTop = 0;
+  vista = v; filtroInv = filtroFac = filtroGas = filtroEnc = filtroFires = ''; gastoEditando = null; render(); $('#main').scrollTop = 0;
 }
 window.addEventListener('beforeunload', e => { if (_dirty || _saving) { e.preventDefault(); e.returnValue = ''; } });
+document.getElementById('saveStatus').addEventListener('click', () => { if (document.getElementById('saveStatus').className === 'err') guardar(); });
 
 /* ============ Configuració Supabase (OMPLE AQUESTES DUES LÍNIES) ============ */
 const SUPABASE_URL = 'https://jqpcvsddiycqfyqsvedw.supabase.co';  // Només el domini, sense /rest/v1/
@@ -1390,14 +1449,13 @@ if (!window.api) {
 
     window.api = {
       cargar: async () => {
-        try {
-          const r = await _sbj('/rest/v1/datos?id=eq.1&select=data');
-          const rows = await r.json();
-          if (rows.length && rows[0].data) return { data: _mergeDefecte(rows[0].data), imgUrl: _imgBase };
-          const base = DADES_DEFECTE();
-          await _sbj('/rest/v1/datos', { method: 'POST', body: JSON.stringify({ id: 1, data: base }) });
-          return { data: base, imgUrl: _imgBase };
-        } catch (e) { return { data: DADES_DEFECTE(), imgUrl: _imgBase }; }
+        const r = await _sbj('/rest/v1/datos?id=eq.1&select=data');
+        if (!r.ok) throw new Error('Error carregant dades (HTTP ' + r.status + ')');
+        const rows = await r.json();
+        if (rows.length && rows[0].data) return { data: _mergeDefecte(rows[0].data), imgUrl: _imgBase };
+        const base = DADES_DEFECTE();
+        await _sbj('/rest/v1/datos', { method: 'POST', body: JSON.stringify({ id: 1, data: base }) });
+        return { data: base, imgUrl: _imgBase };
       },
       guardar: d => _sbj('/rest/v1/datos?id=eq.1', { method: 'PATCH', body: JSON.stringify({ data: d }) }),
       elegirImagen: () => _filePickWeb(async f => {
@@ -1435,11 +1493,21 @@ if (!window.api) {
 
 /* ============ Login i arrencada ============ */
 async function startApp() {
-  const r = await api.cargar();
-  D = r.data; IMGURL = r.imgUrl;
-  $('#login').style.display = 'none';
-  $('#side').style.display = '';
-  render();
+  try {
+    const r = await api.cargar();
+    D = r.data; IMGURL = r.imgUrl;
+    if (!D.gastos) D.gastos = [];
+    if (!D.facturas) D.facturas = [];
+    if (!D.encarrecs) D.encarrecs = [];
+    if (!D.fires) D.fires = [];
+    $('#login').style.display = 'none';
+    $('#side').style.display = '';
+    render();
+  } catch (e) {
+    $('#login').style.display = 'none';
+    $('#side').style.display = '';
+    $('#main').innerHTML = '<div class="card" style="margin:60px auto;max-width:420px;text-align:center"><h2>Error carregant les dades</h2><p style="margin:12px 0;color:var(--ink2)">' + esc(String(e.message || 'Comprova la connexió a internet.')) + '</p><button class="btn pri" data-a="retryLoad">Reintentar</button></div>';
+  }
 }
 
 (async function init() {
