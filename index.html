@@ -237,6 +237,7 @@ let rango = null;
 const enRango = d => (!rango || !rango.desde || d >= rango.desde) && (!rango || !rango.hasta || d <= rango.hasta);
 let filtroInv = '', filtroFac = '', filtroGas = '', filtroEnc = '';
 let encTab = 'pendents';
+let encEditando = null;
 let filtroFires = '';
 
 const csvEsc = v => { const s = String(v ?? '').replace(/"/g, '""'); return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s + '"' : s; };
@@ -607,8 +608,18 @@ function vEncarrecs() {
   ${llista.length > 3 ? `<div style="margin-bottom:14px"><input class="filtre" data-fil="enc" placeholder="Buscar encàrrec…" value="${esc(filtroEnc)}"></div>` : ''}
   ${filtrada.length ? filtrada.map(e => {
     const t = encTotal(e), p = num(e.pagat), resta = Math.max(0, r2(t - p));
-    return `<div class="card" style="position:relative">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+    const editing = encEditando && encEditando._id === e.id;
+    return `<div class="card${editing ? ' edit-mode' : ''}" style="position:relative">
+      ${editing ? `<div class="grid g2" style="margin-bottom:14px">
+        <div><label>Descripció</label><input data-a="encEditInput" data-f="descripcio" value="${esc(encEditando.descripcio)}"></div>
+        <div><label>${e.tipus === 'hores' ? 'Preu per hora (€)' : 'Preu fix (€)'}</label><input type="number" step="0.01" data-a="encEditInput" data-f="preu" value="${encEditando.preu}"></div>
+        <div><label>Data d'entrega</label><input type="date" data-a="encEditInput" data-f="dataEntrega" value="${encEditando.dataEntrega}"></div>
+        <div><label>Notes</label><input data-a="encEditInput" data-f="notes" value="${esc(encEditando.notes)}"></div>
+      </div>
+      <div class="row" style="align-items:center">
+        <button class="btn sm pri" data-a="encEditarGuardar">Desar</button>
+        <button class="btn sm" data-a="encEditarCancelar">Cancel·lar</button>
+      </div>` : `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
         <div><h2>${esc(e.descripcio)}</h2><p class="mute">${esc(e.client)}${e.dataCreacio ? ' · Creat ' + fecha(e.dataCreacio) : ''}${e.dataEntrega && e.estat !== 'finalitzat' ? (() => { const d = Math.ceil((new Date(e.dataEntrega) - new Date()) / 86400000); return d < 0 ? ' · <b style="color:var(--bad)">Entrega passada (' + fecha(e.dataEntrega) + ')</b>' : d <= 7 ? ' · <b style="color:#a67c00">Entrega ' + fecha(e.dataEntrega) + ' (' + d + ' dies)</b>' : ' · Entrega ' + fecha(e.dataEntrega); })() : (e.dataEntrega ? ' · Entrega ' + fecha(e.dataEntrega) : '')}${e.dataFi ? ' · Finalitzat ' + fecha(e.dataFi) : ''}</p></div>
         <div style="text-align:right">${e.efectiu ? '<span class="enc-badge enc-efectiu">Efectiu</span> ' : ''}${encPagamentBadge(e)}</div>
       </div>
@@ -633,7 +644,7 @@ function vEncarrecs() {
           <button class="btn sm" data-a="encReobrir" data-id="${e.id}">Reobrir</button>
         `}
         <button class="x" data-a="encEliminar" data-id="${e.id}" title="Eliminar">×</button>
-      </div>
+      </div>`}
     </div>`;
   }).join('') : `<div class="card empty">${q ? 'Cap encàrrec coincideix amb la cerca.' : (encTab === 'pendents' ? 'No tens encàrrecs pendents. Afegeix-ne un a dalt.' : 'Encara no has finalitzat cap encàrrec.')}</div>`}`;
 }
@@ -1039,18 +1050,20 @@ const A = {
   },
   encEditar: b => {
     const e = D.encarrecs.find(x => x.id === b.dataset.id); if (!e) return;
-    const desc = prompt('Descripció:', e.descripcio);
-    if (desc === null) return;
-    const preu = prompt(e.tipus === 'hores' ? 'Preu per hora (€):' : 'Preu fix (€):', e.preu);
-    if (preu === null) return;
-    const entrega = prompt("Data d'entrega (AAAA-MM-DD, buit per treure):", e.dataEntrega || '');
-    const notes = prompt('Notes:', e.notes || '');
-    e.descripcio = desc.trim() || e.descripcio;
-    e.preu = num(preu) || e.preu;
-    if (entrega !== null) e.dataEntrega = entrega.trim();
-    if (notes !== null) e.notes = notes.trim();
+    encEditando = { _id: e.id, descripcio: e.descripcio, preu: e.preu, dataEntrega: e.dataEntrega || '', notes: e.notes || '' };
+    render();
+  },
+  encEditarGuardar: () => {
+    if (!encEditando) return;
+    const e = D.encarrecs.find(x => x.id === encEditando._id); if (!e) return;
+    e.descripcio = encEditando.descripcio.trim() || e.descripcio;
+    e.preu = num(encEditando.preu) || e.preu;
+    e.dataEntrega = encEditando.dataEntrega.trim();
+    e.notes = encEditando.notes.trim();
+    encEditando = null;
     guardar(); render();
   },
+  encEditarCancelar: () => { encEditando = null; render(); },
   encFinalitzar: b => {
     const e = D.encarrecs.find(x => x.id === b.dataset.id); if (!e) return;
     if (!confirm(`Finalitzar l'encàrrec «${e.descripcio}» de ${e.client}?`)) return;
@@ -1307,6 +1320,8 @@ document.addEventListener('input', e => {
   } else if (vista === 'gastos' && d.g) {
     if (gastoEditando) gastoEditando[d.g] = t.value;
     else gastoNuevo[d.g] = t.value;
+  } else if (d.a === 'encEditInput' && encEditando && d.f) {
+    encEditando[d.f] = t.value;
   }
 });
 
@@ -1351,7 +1366,7 @@ function render() {
 function ir(v) {
   if (_saving && !confirm('S\'estan desant canvis. Vols sortir igualment?')) return;
   if (_dirty && !_saving && !confirm('Hi ha canvis sense guardar. Vols sortir igualment?')) return;
-  vista = v; filtroInv = filtroFac = filtroGas = filtroEnc = filtroFires = ''; gastoEditando = null; render(); $('#main').scrollTop = 0;
+  vista = v; filtroInv = filtroFac = filtroGas = filtroEnc = filtroFires = ''; gastoEditando = null; encEditando = null; render(); $('#main').scrollTop = 0;
 }
 window.addEventListener('beforeunload', e => { if (_dirty || _saving) { e.preventDefault(); e.returnValue = ''; } });
 document.getElementById('saveStatus').addEventListener('click', () => { if (document.getElementById('saveStatus').className === 'err') guardar(); });
