@@ -1478,7 +1478,7 @@ if (!window.api) {
         await _sb('/storage/v1/object/imagenes/' + nom, { method: 'POST', headers: { 'Content-Type': isPdf ? 'application/pdf' : 'image/jpeg' }, body });
         return nom;
       }),
-      borrarImagen: n => _sb('/storage/v1/object/imagenes/' + encodeURIComponent(n), { method: 'DELETE' }),
+      borrarImagen: n => _sb('/storage/v1/object/imagenes/' + encodeURIComponent(n), { method: 'DELETE' }).catch(() => {}),
       pdf: _pdfWeb,
       abrirArchivo: n => window.open(_imgBase + '/' + encodeURIComponent(n), '_blank'),
       abrirCarpeta: () => toast('Les dades es guarden al núvol.')
@@ -1495,7 +1495,7 @@ if (!window.api) {
         const r = await fetch('/api/imagen', { method: 'POST', body: fd });
         return (await r.json()).nombre;
       }),
-      borrarImagen: n => fetch('/api/imagen/' + encodeURIComponent(n), { method: 'DELETE' }),
+      borrarImagen: n => fetch('/api/imagen/' + encodeURIComponent(n), { method: 'DELETE' }).catch(() => {}),
       pdf: _pdfWeb,
       abrirArchivo: n => window.open('/imagenes/' + encodeURIComponent(n), '_blank'),
       abrirCarpeta: () => toast('Les dades es guarden al servidor.')
