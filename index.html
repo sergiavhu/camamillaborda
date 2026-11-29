@@ -735,7 +735,7 @@ function vResumen() {
   const facsAll = D.facturas.filter(f => enRango(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const facs = facsAll.filter(f => !f.efectiu);
   const gas = D.gastos.filter(g => enRango(g.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const encCash = (D.encarrecs || []).filter(e => e.efectiu && num(e.pagat) > 0 && en(e.dataCreacio));
+  const encCash = (D.encarrecs || []).filter(e => e.efectiu && num(e.pagat) > 0 && enRango(e.dataCreacio));
   const cashTotal = r2(encCash.reduce((s, e) => s + num(e.pagat), 0));
   const S = facs.reduce((s, f) => { const c = calc(f); s.base += c.base; s.iva += c.iva; s.irpf += c.irpf; s.total += c.total; return s; }, { base: 0, iva: 0, irpf: 0, total: 0 });
   const gTot = gas.reduce((s, g) => s + num(g.importe), 0);
