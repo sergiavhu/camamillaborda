@@ -1159,12 +1159,13 @@ const A = {
     const en = d => (!rango.desde || d >= rango.desde) && (!rango.hasta || d <= rango.hasta);
     const facs = D.facturas.filter(f => en(f.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
     if (!facs.length) return toast('No hi ha factures en aquest període', 'err');
+    let estils = null;
     const pags = facs.map(f => {
       const h = facturaHTML(f);
+      if (!estils) estils = h.match(/<style>([\s\S]*?)<\/style>/);
       const body = h.match(/<body>([\s\S]*)<\/body>/);
       return body ? body[1] : '';
     }).join('<div style="page-break-after:always"></div>');
-    const estils = facturaHTML(facs[0]).match(/<style>([\s\S]*?)<\/style>/);
     const html = `<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><style>${estils ? estils[1] : ''}</style></head><body>${pags}</body></html>`;
     const w = window.open('', '_blank');
     if (!w) return toast('Permet les finestres emergents', 'err');
